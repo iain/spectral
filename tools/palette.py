@@ -11,6 +11,8 @@ downstream file:
   ghostty/spectral-dark
   ghostty/spectral-light
   herdr/spectral.toml
+  herdr-app/spectral-dark.json
+  herdr-app/spectral-light.json
   iterm2/Spectral Dark.itermcolors
   iterm2/Spectral Light.itermcolors
   mattermost/spectral-dark.json
@@ -630,6 +632,59 @@ def emit_herdr(resolved: dict[str, dict]) -> str:
                 value = _vsc(pal, slot)
             lines.append(f'{key} = "{value}"')
     return "\n".join(lines) + "\n"
+
+
+# --------------------------------------------------------------------------
+# herdr desktop app emitter
+# --------------------------------------------------------------------------
+
+# The app's panel colors. It derives any that are left out from the terminal
+# colors, but in neutral grays. Hover and selection are washes, as they're
+# drawn on every kind of panel. Values take the same forms as the VS Code maps
+# below.
+HERDR_APP_COLORS: dict[str, object] = {
+    "foreground":         "fg",
+    "muted":              "fg_muted",
+    "dim":                ("mix", "fg_subtle", "fg_muted", 0.55),
+    "chrome":             "bg_chrome",     # sidebars, bars
+    "canvas":             "bg_chrome",     # behind cards
+    "surface":            "bg",
+    "popover":            ("mix", "bg", "bg_highlight", 0.50),
+    "raised":             "bg_highlight",
+    "hover":              ("alpha", "fg", 0.06),
+    "selected":           ("alpha", "fg", 0.12),
+    "border":             ("alpha", "fg", 0.12),
+    "input":              ("alpha", "fg", 0.20),  # a stronger border
+    "ring":               "amber",         # keyboard focus
+    "accent":             "amber",
+    "accent_foreground":  "bg",
+    "solid":              "amber",         # primary buttons
+    "solid_foreground":   "bg",
+    "working":            "yellow",
+    "blocked":            "red",
+    "done":               "cyan",
+    "idle":               "fg_faint",
+    "unknown":            "fg_faint",
+}
+
+
+def emit_herdr_app(variant: str, palette: dict, palette_oklch: dict) -> str:
+    base_map = GHOSTTY_ANSI[variant]
+    ansi = [_vsc(palette, base_map[i]) for i in range(9)]
+    for i in range(1, 7):
+        rgb = oklch_to_rgb(*_bright(palette_oklch, base_map[i], variant))
+        ansi.append(f"#{rgb[0]:02X}{rgb[1]:02X}{rgb[2]:02X}")
+    ansi.append(_vsc(palette, "white"))
+
+    theme = {
+        "background": _vsc(palette, "bg"),
+        "foreground": _vsc(palette, "fg"),
+        "selection": _vsc(palette, "bg_selected"),
+        "cursor": _vsc(palette, "amber"),
+        "ansi": ansi,
+        "colors": {key: _vsc(palette, value) for key, value in HERDR_APP_COLORS.items()},
+    }
+    return json.dumps(theme, indent=2) + "\n"
 
 
 # --------------------------------------------------------------------------
@@ -1946,6 +2001,11 @@ def main() -> None:
         tuicr.mkdir(exist_ok=True)
         (tuicr / f"spectral-{variant}.toml").write_text(emit_tuicr(variant, palette))
         (tuicr / f"spectral-{variant}.tmTheme").write_bytes(emit_tmtheme(variant, palette))
+
+        # herdr desktop app
+        herdr_app = REPO / "herdr-app"
+        herdr_app.mkdir(exist_ok=True)
+        (herdr_app / f"spectral-{variant}.json").write_text(emit_herdr_app(variant, palette, spec))
 
         print(f"wrote {variant} variant")
 

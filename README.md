@@ -36,6 +36,7 @@ Click through for the full-size render. Python samples are in
 | Mattermost   | two custom themes                                       |
 | tuicr        | two themes, each with a TextMate syntax theme           |
 | herdr        | a `[theme]` block carrying both variants                |
+| herdr app    | two themes                                              |
 
 ## Vim and Neovim
 
@@ -258,6 +259,21 @@ is Spectral too if you use the Ghostty or iTerm2 presets. Agent states keep
 herdr's meanings: yellow for working, red for blocked, cyan for done, green
 for idle.
 
+## herdr desktop app
+
+`herdr-app/spectral-dark.json` and `herdr-app/spectral-light.json`, for the
+[herdr desktop app](https://github.com/herdrdev/herdr-app). Put both in
+`${XDG_CONFIG_HOME:-~/.config}/herdr-app/themes/`, then in `settings.json`
+beside that folder:
+
+```json
+"theme": { "light": "spectral-light", "dark": "spectral-dark" }
+```
+
+Terminals match the Ghostty presets. Amber marks the accent, buttons and
+keyboard focus, the sidebars sit on `bg_chrome`, and agents are yellow when
+working, red when blocked, cyan when done and gray when idle.
+
 ## The palette
 
 Each variant is defined in OKLCH: lightness 0–1, chroma, and hue in degrees.
@@ -355,7 +371,8 @@ python3 tools/palette.py
 ```
 
 That writes `colors/spectral-*.vim`, `ghostty/spectral-*`,
-`herdr/spectral.toml`, `iterm2/*.itermcolors`, `mattermost/spectral-*.json`,
+`herdr/spectral.toml`, `herdr-app/spectral-*.json`, `iterm2/*.itermcolors`,
+`mattermost/spectral-*.json`,
 `vscode/themes/spectral-*.json`, `vscode/icon.png`,
 `zed/themes/spectral.json`, `tuicr/spectral-*`, `screenshots/palette-*.svg`, and
 `autoload/lightline/colorscheme/spectral.vim`. All of those are generated, so

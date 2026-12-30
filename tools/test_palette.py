@@ -349,6 +349,48 @@ class HerdrTheme(unittest.TestCase):
                 self.assertGreaterEqual(contrast(colors["panel_bg"], colors["accent"]), 3.0)
 
 
+class HerdrAppTheme(unittest.TestCase):
+    # The app refuses a theme with any other top-level key.
+    KEYS = {"background", "foreground", "selection", "cursor", "ansi", "colors"}
+    HEX6 = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+    def themes(self):
+        for variant in VARIANTS:
+            spec = palette.PALETTES[variant]
+            yield variant, json.loads(palette.emit_herdr_app(variant, palette.resolve(spec), spec))
+
+    def test_has_the_shape_the_app_accepts(self):
+        for variant, theme in self.themes():
+            with self.subTest(variant=variant):
+                self.assertEqual(set(theme), self.KEYS)
+                self.assertEqual(len(theme["ansi"]), 16)
+                for color in [theme["background"], theme["foreground"], theme["selection"],
+                              theme["cursor"], *theme["ansi"]]:
+                    self.assertRegex(color, self.HEX6)
+                for color in theme["colors"].values():
+                    self.assertRegex(color, HEX)
+
+    def test_terminals_match_ghostty(self):
+        for variant, theme in self.themes():
+            spec = palette.PALETTES[variant]
+            ghostty = palette.emit_ghostty(variant, palette.resolve(spec), spec)
+            with self.subTest(variant=variant):
+                self.assertEqual(theme["ansi"], re.findall(r"^palette = \d+=(#\w+)$", ghostty, re.M))
+                self.assertIn(f"\nbackground = {theme['background'][1:]}\n", ghostty)
+                self.assertIn(f"\nforeground = {theme['foreground'][1:]}\n", ghostty)
+
+    def test_panel_text_stays_legible(self):
+        for variant, theme in self.themes():
+            colors = theme["colors"]
+            for panel in ("chrome", "surface", "popover", "raised"):
+                for text, floor in {"foreground": 7.0, "muted": 4.5, "dim": 3.0}.items():
+                    with self.subTest(variant=variant, text=text, panel=panel):
+                        self.assertGreaterEqual(contrast(colors[text], colors[panel]), floor)
+            for fill in ("accent", "solid"):
+                with self.subTest(variant=variant, fill=fill):
+                    self.assertGreaterEqual(contrast(colors[f"{fill}_foreground"], colors[fill]), 3.0)
+
+
 class MarketplaceIcon(unittest.TestCase):
     def test_is_a_valid_256px_rgba_png(self):
         data = palette.emit_icon(resolved("dark"))
