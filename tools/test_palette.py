@@ -16,6 +16,7 @@ import re
 import struct
 import tomllib
 import unittest
+import xml.etree.ElementTree as ET
 
 import palette
 
@@ -389,6 +390,17 @@ class HerdrAppTheme(unittest.TestCase):
             for fill in ("accent", "solid"):
                 with self.subTest(variant=variant, fill=fill):
                     self.assertGreaterEqual(contrast(colors[f"{fill}_foreground"], colors[fill]), 3.0)
+
+
+class HerdrAppIcon(unittest.TestCase):
+    def test_draws_the_ram_in_amber_on_the_background(self):
+        pal = resolved("dark")
+        svg = "{http://www.w3.org/2000/svg}"
+        icon = ET.fromstring(palette.emit_herdr_app_icon(pal))
+        tile = icon.find(f"{svg}g/{svg}rect")
+        ram = icon.find(f"{svg}g/{svg}g/{svg}path")
+        self.assertEqual(tile.get("fill"), f"#{pal['bg']['gui']}")
+        self.assertEqual(ram.get("fill"), f"#{pal['amber']['gui']}")
 
 
 class MarketplaceIcon(unittest.TestCase):

@@ -36,7 +36,7 @@ Click through for the full-size render. Python samples are in
 | Mattermost   | two custom themes                                       |
 | tuicr        | two themes, each with a TextMate syntax theme           |
 | herdr        | a `[theme]` block carrying both variants                |
-| herdr app    | two themes                                              |
+| herdr app    | two themes and an app icon                              |
 
 ## Vim and Neovim
 
@@ -274,6 +274,9 @@ Terminals match the Ghostty presets. Amber marks the accent, buttons and
 keyboard focus, the sidebars sit on `bg_chrome`, and agents are yellow when
 working, red when blocked, cyan when done and gray when idle.
 
+`herdr-app/icon.svg` is herdr's logo in amber on the dark background, to use as
+the app's icon. The logo is herdr's, under the Apache License 2.0.
+
 ## The palette
 
 Each variant is defined in OKLCH: lightness 0–1, chroma, and hue in degrees.
@@ -371,8 +374,8 @@ python3 tools/palette.py
 ```
 
 That writes `colors/spectral-*.vim`, `ghostty/spectral-*`,
-`herdr/spectral.toml`, `herdr-app/spectral-*.json`, `iterm2/*.itermcolors`,
-`mattermost/spectral-*.json`,
+`herdr/spectral.toml`, `herdr-app/spectral-*.json`, `herdr-app/icon.svg`,
+`iterm2/*.itermcolors`, `mattermost/spectral-*.json`,
 `vscode/themes/spectral-*.json`, `vscode/icon.png`,
 `zed/themes/spectral.json`, `tuicr/spectral-*`, `screenshots/palette-*.svg`, and
 `autoload/lightline/colorscheme/spectral.vim`. All of those are generated, so
