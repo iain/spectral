@@ -716,16 +716,38 @@ HERDR_RAM = (
 
 
 def emit_herdr_app_icon(palette: dict) -> str:
-    # The tile fills 824 of the 1024 pixels, the margin macOS icons have.
+    # The tile fills 824 of the 1024 pixels, the margin macOS icons have. Like
+    # macOS's own icons it's lit from above: gradients that end in the palette's
+    # colors, and a thin light rim that is brightest along the top.
+    tile_top = _vsc(palette, "bg_highlight")
+    ram_top = _vsc(palette, ("mix", "amber", "fg_strong", 0.25))
+    rim = _vsc(palette, "white")
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <metadata>GENERATED FILE from tools/palette.py. The ram is herdr's logo, https://github.com/herdrdev/herdr, Apache-2.0, recolored.</metadata>
-  <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
-  <g clip-path="url(#tile)">
-    <rect x="100" y="100" width="824" height="824" fill="{_vsc(palette, 'bg')}"/>
+  <defs>
+    <clipPath id="shape"><rect x="100" y="100" width="824" height="824" rx="215"/></clipPath>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="{tile_top}"/>
+      <stop offset="1" stop-color="{_vsc(palette, 'bg')}"/>
+    </linearGradient>
+    <linearGradient id="ram" gradientUnits="userSpaceOnUse" x1="0" y1="3700" x2="0" y2="1500">
+      <stop offset="0" stop-color="{ram_top}"/>
+      <stop offset="1" stop-color="{_vsc(palette, 'amber')}"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="{rim}" stop-opacity="0.38"/>
+      <stop offset="0.35" stop-color="{rim}" stop-opacity="0.08"/>
+      <stop offset="0.75" stop-color="{rim}" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="{rim}" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#shape)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#tile)"/>
     <g transform="translate(100 100) scale(0.8046875)">
-      <path transform="translate(-164.5714 1032) scale(.2514286 -.2514286)" fill="{_vsc(palette, 'amber')}" d="{HERDR_RAM}"/>
+      <path transform="translate(-164.5714 1032) scale(.2514286 -.2514286)" fill="url(#ram)" d="{HERDR_RAM}"/>
     </g>
   </g>
+  <rect x="103.5" y="103.5" width="817" height="817" rx="211.5" fill="none" stroke="url(#rim)" stroke-width="7"/>
 </svg>
 """
 

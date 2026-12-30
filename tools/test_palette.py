@@ -397,10 +397,15 @@ class HerdrAppIcon(unittest.TestCase):
         pal = resolved("dark")
         svg = "{http://www.w3.org/2000/svg}"
         icon = ET.fromstring(palette.emit_herdr_app_icon(pal))
+        gradients = {f"url(#{g.get('id')})": g for g in icon.iter(f"{svg}linearGradient")}
         tile = icon.find(f"{svg}g/{svg}rect")
         ram = icon.find(f"{svg}g/{svg}g/{svg}path")
-        self.assertEqual(tile.get("fill"), f"#{pal['bg']['gui']}")
-        self.assertEqual(ram.get("fill"), f"#{pal['amber']['gui']}")
+        # Both are lit from above, down to the palette's own color.
+        for shape, slot in ((tile, "bg"), (ram, "amber")):
+            with self.subTest(slot=slot):
+                top, bottom = (stop.get("stop-color") for stop in gradients[shape.get("fill")])
+                self.assertEqual(bottom, f"#{pal[slot]['gui']}")
+                self.assertGreater(_luminance(top), _luminance(bottom))
 
 
 class MarketplaceIcon(unittest.TestCase):
